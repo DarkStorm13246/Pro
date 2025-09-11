@@ -88,6 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             object-fit: cover;
             border-radius: 50%;
             border: 2px solid #3c8dbc;
+            background: #f4f7ff;
         }
         .profile-img-wrapper {
             position: relative;
@@ -106,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             align-items: center;
             justify-content: center;
             border-radius: 50%;
-            font-size: 1em;
+            font-size: 10px;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.2s;
@@ -116,6 +117,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .profile-img-wrapper:hover .profile-img-overlay {
             opacity: 1;
             pointer-events: auto;
+        }
+        .profile-img-empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 2px solid #3c8dbc;
+            background: #f4f7ff;
+            margin: 0 auto 18px auto;
+            color: #bbb;
+            font-size: 2.6em;
+            position: relative;
+            cursor: pointer;
         }
         .save-btn {
             width: 100%;
@@ -148,6 +164,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <img src="<?= htmlspecialchars($user['profile_img']) ?>" class="profile-img" alt="Profile Image" id="profileImg" style="cursor:pointer;">
                 <div class="profile-img-overlay">เปลี่ยนรูป</div>
             </div>
+            <?php else: ?>
+            <div class="profile-img-empty" id="profileImgEmpty">
+                <i class="fa fa-user"></i>
+                <div class="profile-img-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; border-radius:50%; font-size:16px; opacity:0; pointer-events:none; transition:opacity 0.2s; font-weight:500; letter-spacing:1px;">เพิ่มรูป</div>
+            </div>
             <?php endif; ?>
             <input type="file" id="profile_img" name="profile_img" accept="image/*" style="display:none;">
             <div class="form-group">
@@ -175,6 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
     <script>
     const profileImg = document.getElementById('profileImg');
+    const profileImgEmpty = document.getElementById('profileImgEmpty');
     const fileInput = document.getElementById('profile_img');
     const saveBtn = document.getElementById('saveBtn');
     const form = document.querySelector('form');
@@ -201,6 +223,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if(fileInput.files.length > 0) {
                 form.submit();
             }
+        });
+    }
+    if(profileImgEmpty && fileInput) {
+        profileImgEmpty.addEventListener('click', handleProfileImgClick);
+        // overlay effect for empty avatar
+        profileImgEmpty.addEventListener('mouseover', function() {
+            profileImgEmpty.querySelector('.profile-img-overlay').style.opacity = 1;
+            profileImgEmpty.querySelector('.profile-img-overlay').style.pointerEvents = 'auto';
+        });
+        profileImgEmpty.addEventListener('mouseout', function() {
+            profileImgEmpty.querySelector('.profile-img-overlay').style.opacity = 0;
+            profileImgEmpty.querySelector('.profile-img-overlay').style.pointerEvents = 'none';
         });
     }
     if(saveBtn && form) {

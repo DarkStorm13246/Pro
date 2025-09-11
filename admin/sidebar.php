@@ -8,9 +8,10 @@
         <li><a href="manage_student.php">🎓 จัดการนักศึกษา</a></li>
         <li><a href="manage_teachers.php">🧑‍🏫 จัดการอาจารย์</a></li>
         <li><a href="group.php">👥 จัดการกลุ่มโครงงาน</a></li>
-        <li><a href="documents.php">📂 จัดการโครงงาน</a></li>
-        <li><a href="admin_documents.php">📑 จัดการเอกสาร</a></li>
+        <!-- <li><a href="documents.php">📂 จัดการโครงงาน</a></li>
+        <li><a href="admin_documents.php">📑 จัดการเอกสาร</a></li> -->
         <li><a href="progress_admin.php">📊 การติดตามโครงงาน</a></li>
+        <li><a href="calendar.php">📅 ปฏิทินกิจกรรม</a></li>
         <li><a href="../logout.php">🚪 ออกจากระบบ</a></li>
     </ul>
 </div>

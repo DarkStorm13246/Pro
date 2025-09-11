@@ -1,20 +1,20 @@
 <?php
-// Session is already started in navbar.php
+session_start();
 require_once '../condb.php';
+require_once 'sidebar.php';
 
-// ตรวจสอบสิทธิ์แอดมิน
 if (!isset($_SESSION['admin_login'])) {
     header("Location: ../login.php");
     exit();
 }
 
 try {
-    // ดึงข้อมูลนักศึกษาทั้งหมด
-    $stmt = $conn->prepare("SELECT user_id, fullname, email, username FROM users WHERE level = 2 ORDER BY user_id DESC");
+    $sql = "SELECT user_id, fullname, email, fullname FROM users WHERE level = 1 ORDER BY user_id DESC";
+    $stmt = $conn->prepare($sql);
     $stmt->execute();
-    $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $teachers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    $error_message = 'เกิดข้อผิดพลาดในการดึงข้อมูล: ' . $e->getMessage();
+    echo "เกิดข้อผิดพลาดในการดึงข้อมูล: " . $e->getMessage();
 }
 ?>
 <!DOCTYPE html>
@@ -42,11 +42,11 @@ try {
         </div>
     <?php endif; ?>
 
-    <!-- Student Table -->
+    <!-- Teacher Table -->
     <div class="card shadow-sm border-0">
         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <span><i class="fas fa-user-graduate me-2"></i> รายชื่อนักศึกษา</span>
-            <a href="student_add.php" class="btn btn-light btn-sm"><i class="fas fa-plus"></i> เพิ่มนักศึกษา</a>
+            <span><i class="fas fa-chalkboard-teacher me-2"></i> รายชื่อนักศึกษา</span>
+            <a href="add_student.php" class="btn btn-light btn-sm"><i class="fas fa-plus"></i> เพิ่มนักศึกษา</a>
         </div>
         <div class="card-body">
             <div class="table-responsive">
@@ -57,23 +57,21 @@ try {
                             <th>ชื่อ-นามสกุล</th>
                             <th>Email</th>
                             <th>Username</th>
-                            <th class="text-center">การจัดการ</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (!empty($students)): ?>
-                            <?php foreach ($students as $index => $row): ?>
+                        <?php if (!empty($teachers)): ?>
+                            <?php foreach ($teachers as $index => $row): ?>
                                 <tr>
                                     <td><?php echo $index + 1; ?></td>
                                     <td><?php echo htmlspecialchars($row['fullname']); ?></td>
                                     <td><?php echo htmlspecialchars($row['email']); ?></td>
-                                    <td><?php echo htmlspecialchars($row['username']); ?></td>
                                     <td class="text-center">
                                         <a href="student_edit.php?id=<?php echo $row['user_id']; ?>" class="btn btn-warning btn-sm">
                                             <i class="fas fa-edit"></i> แก้ไข
                                         </a>
-                                        <a href="student_delete.php?id=<?php echo $row['user_id']; ?>" 
-                                           onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบนักศึกษาคนนี้?')" 
+                                        <a href="delete_user.php?id=<?php echo $row['user_id']; ?>" 
+                                           onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบนักศึกษาท่านนี้?')" 
                                            class="btn btn-danger btn-sm">
                                             <i class="fas fa-trash"></i> ลบ
                                         </a>
@@ -81,7 +79,7 @@ try {
                                 </tr>
                             <?php endforeach; ?>
                         <?php else: ?>
-                            <tr><td colspan="5" class="text-center text-muted">ไม่พบนักศึกษา</td></tr>
+                            <tr><td colspan="5" class="text-center text-muted">ไม่พบข้อมูลนักศึกษา</td></tr>
                         <?php endif; ?>
                     </tbody>
                 </table>

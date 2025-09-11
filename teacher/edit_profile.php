@@ -28,18 +28,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = $_POST['email'];
     $phone = $_POST['phone'];
     
-
     // อัปโหลดรูปโปรไฟล์ถ้ามี
     $profile_img = $user['profile_img'];
     if (!empty($_FILES['profile_img']['name'])) {
-        $target_dir = "uploads/";
+        $target_dir = "../uploads/profiles/";
         if (!file_exists($target_dir)) {
             mkdir($target_dir, 0777, true);
         }
-        $img_name = time() . "_" . basename($_FILES["profile_img"]["name"]);
-        $target_file = $target_dir . $img_name;
-        if (move_uploaded_file($_FILES["profile_img"]["tmp_name"], $target_file)) {
-            $profile_img = $target_file;
+
+        // ลบรูปเก่าถ้ามี
+        if (!empty($user['profile_img']) && file_exists($user['profile_img'])) {
+            unlink($user['profile_img']);
+        }
+
+        // กำหนดนามสกุลไฟล์ที่อนุญาต
+        $allowed = array('jpg', 'jpeg', 'png', 'gif');
+        $filename = $_FILES['profile_img']['name'];
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        
+        if (in_array($ext, $allowed)) {
+            $new_filename = uniqid() . '.' . $ext;
+            $target_file = $target_dir . $new_filename;
+            
+            if (move_uploaded_file($_FILES["profile_img"]["tmp_name"], $target_file)) {
+                $profile_img = $target_file;
+            } else {
+                echo "<script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>";
+                echo "<script>
+                    Swal.fire({
+                        title: 'เกิดข้อผิดพลาด',
+                        text: 'ไม่สามารถอัพโหลดรูปภาพได้',
+                        icon: 'error'
+                    });
+                </script>";
+            }
+        } else {
+            echo "<script src='https://cdn.jsdelivr.net/npm/sweetalert2@11'></script>";
+            echo "<script>
+                Swal.fire({
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'อนุญาตเฉพาะไฟล์รูปภาพนามสกุล jpg, jpeg, png, gif เท่านั้น',
+                    icon: 'error'
+                });
+            </script>";
         }
     }
 
@@ -149,12 +180,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="container">
         <div class="form-title">แก้ไขโปรไฟล์</div>
         <form method="post" enctype="multipart/form-data">
-            <?php if (!empty($user['profile_img'])): ?>
             <div class="profile-img-wrapper">
-                <img src="<?= htmlspecialchars($user['profile_img']) ?>" class="profile-img" alt="Profile Image" id="profileImg" style="cursor:pointer;">
+                <img src="<?= !empty($user['profile_img']) ? htmlspecialchars($user['profile_img']) : '../assets/images/default-profile.png' ?>" 
+                     class="profile-img" 
+                     alt="Profile Image" 
+                     id="profileImg" 
+                     style="cursor:pointer;">
                 <div class="profile-img-overlay">เปลี่ยนรูป</div>
             </div>
-            <?php endif; ?>
             <input type="file" id="profile_img" name="profile_img" accept="image/*" style="display:none;">
             <!-- <div class="form-group">
                 <label>รหัสนักศึกษา</label>

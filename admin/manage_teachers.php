@@ -1,16 +1,19 @@
 <?php
-// Session is already started in navbar.php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once '../condb.php';
+require_once 'sidebar.php';
 
-// ตรวจสอบสิทธิ์แอดมิน
+
 if (!isset($_SESSION['admin_login'])) {
     header("Location: ../login.php");
     exit();
 }
 
 try {
-    // ดึงข้อมูลอาจารย์ทั้งหมด (level = 1)
-    $stmt = $conn->query("SELECT user_id, fullname, email, phone, username FROM users WHERE level = 1 ORDER BY fullname ASC");
+    
+    $stmt = $conn->query("SELECT user_id, fullname, email, phone, fullname FROM users WHERE level = 1 ORDER BY user_id ASC");
     $teachers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
     $error_message = 'เกิดข้อผิดพลาดในการดึงข้อมูล: ' . $e->getMessage();
@@ -44,11 +47,8 @@ try {
 
         <!-- Add Teacher Button -->
         <div class="mb-3">
-            <a href="add_teacher.php" class="btn btn-success">
-                <i class="fas fa-plus"></i> เพิ่มอาจารย์ใหม่
-            </a>
+            <a href="add_teacher.php" class="btn btn-success"><i class="fas fa-plus"></i> เพิ่มอาจารย์ใหม่</a>
         </div>
-
         <!-- Teachers Table -->
         <div class="card shadow-sm border-0">
             <div class="card-body">
@@ -62,7 +62,7 @@ try {
                                 <th>อีเมล</th>
                                 <th>เบอร์โทร</th>
                                 <th>ชื่อผู้ใช้</th>
-                                <th>การจัดการ</th>
+                                
                             </tr>
                         </thead>
                         <tbody>
@@ -73,12 +73,11 @@ try {
                                     <td><?php echo htmlspecialchars($t['fullname']); ?></td>
                                     <td><?php echo htmlspecialchars($t['email']); ?></td>
                                     <td><?php echo htmlspecialchars($t['phone']); ?></td>
-                                    <td><?php echo htmlspecialchars($t['username']); ?></td>
                                     <td>
-                                        <a href="edit_teacher.php?id=<?php echo $t['user_id']; ?>" class="btn btn-sm btn-primary">
+                                        <a href="teacher_edit.php?id=<?php echo $t['user_id']; ?>" class="btn btn-sm btn-primary">
                                             <i class="fas fa-edit"></i> แก้ไข
                                         </a>
-                                        <a href="delete_teacher.php?id=<?php echo $t['user_id']; ?>" 
+                                        <a href="delete_user.php?id=<?php echo $t['user_id']; ?>" 
                                            class="btn btn-sm btn-danger"
                                            onclick="return confirm('คุณแน่ใจหรือไม่ว่าต้องการลบอาจารย์คนนี้?');">
                                            <i class="fas fa-trash"></i> ลบ
